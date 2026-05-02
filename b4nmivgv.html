@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>讨好型人格·深度探测 | 看见真实的自己</title>
+    <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Poppins:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: linear-gradient(145deg, #FAF3FF 0%, #E8D9F5 100%);
+            font-family: 'Noto Sans SC', 'Poppins', sans-serif;
+            padding: 20px 16px 40px;
+            min-height: 100vh;
+            position: relative;
+        }
+        .floating { position: fixed; pointer-events: none; z-index: 0; font-size: 60px; opacity: 0.12; }
+        .f1 { top: 3%; left: -20px; transform: rotate(-10deg); }
+        .f2 { bottom: 10%; right: -15px; transform: rotate(5deg); }
+        .f3 { top: 40%; left: 85%; font-size: 80px; }
+
+        .test-card {
+            max-width: 620px;
+            margin: 0 auto;
+            background: rgba(255, 254, 250, 0.96);
+            backdrop-filter: blur(8px);
+            border-radius: 56px;
+            box-shadow: 0 30px 45px -20px rgba(70, 40, 110, 0.35);
+            padding: 24px 22px 36px;
+            position: relative;
+            z-index: 2;
+            border: 1px solid rgba(255,250,230,0.8);
+        }
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #F2EAFF;
+            border-radius: 60px;
+            padding: 5px 18px 5px 12px;
+            margin-bottom: 20px;
+        }
+        .monster-icon { background: #CBB2F0; width: 48px; height: 48px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 32px; box-shadow: 0 6px 12px rgba(0,0,0,0.05); }
+        .progress-stats { font-weight: 700; background: white; padding: 5px 18px; border-radius: 40px; color: #8C6CC2; font-size: 14px; }
+        .progress-bar-bg { background: #E2D2F5; border-radius: 20px; height: 8px; margin: 12px 0 28px; }
+        .progress-fill { background: #B28BDF; width: 0%; height: 100%; border-radius: 20px; transition: width 0.3s ease; }
+        .question-text {
+            font-size: 24px; line-height: 1.4; font-weight: 700; color: #2C1F3D;
+            background: #FFF8EE; padding: 20px 18px; border-radius: 44px; margin-bottom: 28px;
+            border: 1px solid #F5E6FF;
+        }
+        .options-list { display: flex; flex-direction: column; gap: 12px; margin-bottom: 20px; }
+        .option-item {
+            background: white; border: 1.5px solid #EBD9FF; border-radius: 100px; padding: 12px 16px;
+            display: flex; align-items: center; gap: 14px; cursor: pointer; transition: 0.2s; font-weight: 500;
+        }
+        .option-emoji { font-size: 32px; background: #F6EFFF; width: 52px; height: 52px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; }
+        .option-item:active { transform: scale(0.97); background: #F7F0FF; border-color: #B28BDF; }
+        .nav-row { display: flex; gap: 14px; margin: 16px 0 8px; }
+        .nav-btn { flex: 1; background: #EFE5FC; border: none; border-radius: 60px; padding: 12px 0; font-weight: 600; font-size: 16px; cursor: pointer; }
+        .nav-primary { background: #B28BDF; color: white; box-shadow: 0 5px 12px rgba(140,90,180,0.25); }
+        .result-wrap {
+            display: none; background: #FFFEFA; border-radius: 52px; padding: 24px 20px 32px;
+            overflow-y: auto; max-height: none;
+            position: relative;
+        }
+        .result-title { font-family: 'Pacifico', cursive; font-size: 38px; text-align: center; color: #A07AD1; margin-bottom: 6px; }
+        .result-sub { text-align: center; font-size: 13px; color: #B69AD9; margin-bottom: 20px; border-bottom: 2px dashed #E8D9FF; display: inline-block; width: auto; margin-left: auto; margin-right: auto; padding-bottom: 6px; }
+        .radar-card { background: #FCF6FF; border-radius: 44px; padding: 16px; margin: 20px 0; text-align: center; }
+        .psycho-block { background: #FFFFFFDB; backdrop-filter: blur(2px); border-radius: 36px; padding: 20px; margin: 18px 0; border-left: 10px solid #CBB2F0; }
+        .suggestion-list { display: flex; flex-direction: column; gap: 12px; margin: 12px 0; }
+        .suggestion-item { background: #FBF5FF; border-radius: 28px; padding: 12px 18px; font-size: 14px; line-height: 1.45; border: 1px solid #F0E3FF; }
+        .quote-text { font-size: 15px; font-style: italic; padding: 8px 0; color: #785FAF; border-left: 3px solid #CEB5F0; padding-left: 16px; margin: 12px 0; }
+        .btn-save-img { background: #D9C8F0; border: none; border-radius: 60px; padding: 14px; font-weight: 700; font-size: 16px; width: 100%; margin: 20px 0 10px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 12px; }
+        .btn-restart { background: #ECE0FB; border: none; border-radius: 60px; padding: 14px; font-weight: 600; width: 100%; margin-top: 8px; cursor: pointer; }
+        footer { text-align: center; font-size: 10px; color: #CBBAE6; margin-top: 24px; }
+        @keyframes fadeSlide { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+        .fadein { animation: fadeSlide 0.4s ease-out; }
+    </style>
+</head>
+<body>
+<div class="floating f1">🌙</div>
+<div class="floating f2">✨</div>
+<div class="floating f3">🐾</div>
+
+<div class="test-card" id="appCard">
+    <div class="progress-header">
+        <div class="monster-icon">🧸💭</div>
+        <div class="progress-stats" id="stepCounter">第1 / 12题</div>
+    </div>
+    <div class="progress-bar-bg"><div class="progress-fill" id="progressFill"></div></div>
+    <div id="quizPanel">
+        <div class="question-text" id="questionText"></div>
+        <div class="options-list" id="optionsList"></div>
+        <div class="nav-row">
+            <button class="nav-btn" id="prevBtn">◀ 上一题</button>
+            <button class="nav-btn nav-primary" id="nextBtn">下一题 ▶</button>
+        </div>
+    </div>
+    <div id="resultPanel" class="result-wrap"></div>
+    <footer>🌸 温柔探索 · 答案没有对错</footer>
+</div>
+
+<script>
+    // ----------------------------- 12道题目（平衡四种类型权重） --------------------------------
+    const QUESTIONS = [
+        { text: "聚会上，亲戚问你“现在工资多少呀？”，你更可能怎么回应？", options: [
+            { text: "小声说个大概，然后赶紧转移话题", emoji: "😥", scores: [3,1,2,1] },
+            { text: "沉默微笑不说话，假装没听见", emoji: "🤐", scores: [2,1,1,3] },
+            { text: "打哈哈说“够用够用”，反问对方", emoji: "😅", scores: [2,2,3,1] },
+            { text: "开玩笑怼回去：“关心我工资不如发红包”", emoji: "😏", scores: [0,0,1,0] }
+        ] },
+        { text: "爸妈吵架了，气氛很僵，你通常会？", options: [
+            { text: "赶紧当和事佬，两边说好话", emoji: "🕊️", scores: [3,2,2,1] },
+            { text: "躲进房间，但心里很难受", emoji: "😔", scores: [2,1,0,2] },
+            { text: "默默做事缓和气氛", emoji: "🍲", scores: [1,3,1,2] },
+            { text: "直接吼“别吵了烦不烦”", emoji: "🗣️", scores: [0,0,0,0] }
+        ] },
+        { text: "同事/同学拜托你帮一个不太方便的忙，你会？", options: [
+            { text: "心里不愿意但答应了", emoji: "🙇", scores: [3,3,1,2] },
+            { text: "委婉说“我有点忙，下次吧”", emoji: "⏳", scores: [1,0,2,1] },
+            { text: "直接拒绝，但会内疚", emoji: "😣", scores: [1,1,0,3] },
+            { text: "轻松拒绝：“今天不行哦”", emoji: "😌", scores: [0,0,1,0] }
+        ] },
+        { text: "拒绝朋友之后，你内心感受是？", options: [
+            { text: "非常内疚，反复想自己是不是自私", emoji: "😭", scores: [1,2,0,4] },
+            { text: "有点过意不去，想补偿", emoji: "🎁", scores: [1,3,1,3] },
+            { text: "不会多想，拒绝就拒绝了", emoji: "😌", scores: [0,0,0,0] },
+            { text: "因为对方态度而生气", emoji: "😤", scores: [0,0,0,0] }
+        ] },
+        { text: "群里发消息没人回复，你第一反应？", options: [
+            { text: "脑补：是不是我说错话了", emoji: "😰", scores: [3,0,3,1] },
+            { text: "有点失落但不表现", emoji: "😶", scores: [2,0,2,1] },
+            { text: "无所谓，做自己的事", emoji: "🙂", scores: [0,0,0,0] },
+            { text: "过会儿再发表情包缓解", emoji: "😜", scores: [1,0,2,0] }
+        ] },
+        { text: "朋友开了不好笑的玩笑，大家笑了，你会？", options: [
+            { text: "跟着笑，不想扫兴", emoji: "😬", scores: [2,0,3,1] },
+            { text: "面无表情", emoji: "😐", scores: [1,0,0,0] },
+            { text: "礼貌微笑，心里无聊", emoji: "🙃", scores: [0,0,1,0] },
+            { text: "直接说“这笑话好冷”", emoji: "❄️", scores: [0,0,0,0] }
+        ] },
+        { text: "和人意见不同时，你一般会？", options: [
+            { text: "嘴上说“你说得对”", emoji: "🤐", scores: [3,0,2,1] },
+            { text: "沉默避免争执", emoji: "🤫", scores: [2,0,0,1] },
+            { text: "委婉表达自己看法", emoji: "🗨️", scores: [1,0,0,0] },
+            { text: "坚持观点直接辩论", emoji: "⚡", scores: [0,0,0,0] }
+        ] },
+        { text: "领导/老师临时加任务，你内心烦躁，嘴上会？", options: [
+            { text: "说“好的没问题”然后崩溃", emoji: "😩", scores: [3,3,1,1] },
+            { text: "勉强答应，脸色不好", emoji: "😒", scores: [1,1,0,0] },
+            { text: "说明困难请求调整时间", emoji: "🗓️", scores: [0,0,0,0] },
+            { text: "直接拒绝", emoji: "🚫", scores: [0,0,0,0] }
+        ] },
+        { text: "别人对你不热情，你会？", options: [
+            { text: "自我怀疑，想办法讨好", emoji: "🫣", scores: [2,1,2,3] },
+            { text: "直接问对方怎么了", emoji: "❓", scores: [1,0,0,0] },
+            { text: "无所谓，不是我的问题", emoji: "😎", scores: [0,0,0,0] },
+            { text: "也故意冷淡", emoji: "😤", scores: [0,0,0,1] }
+        ] },
+        { text: "和伴侣/朋友决定去哪吃饭，你常说？", options: [
+            { text: "“随便，都行”", emoji: "😬", scores: [3,1,2,1] },
+            { text: "有时会看情况", emoji: "🤔", scores: [1,0,1,0] },
+            { text: "直接表达自己想吃的", emoji: "🗣️", scores: [0,0,0,0] },
+            { text: "只在琐事上随便", emoji: "😌", scores: [0,0,0,0] }
+        ] },
+        { text: "你帮了别人很多，对方习以为常，你心里？", options: [
+            { text: "失落但继续付出", emoji: "😔", scores: [1,4,0,3] },
+            { text: "渐渐减少帮助", emoji: "🚶", scores: [0,0,0,0] },
+            { text: "直接表达不满", emoji: "💬", scores: [0,0,0,0] },
+            { text: "默默记仇不再真心", emoji: "🌋", scores: [1,0,0,1] }
+        ] },
+        { text: "你觉得自己经常为别人付出却不被珍惜？", options: [
+            { text: "经常，我像工具人", emoji: "🛠️", scores: [1,4,1,3] },
+            { text: "偶尔会", emoji: "🌧️", scores: [1,2,0,2] },
+            { text: "很少，会及时止损", emoji: "✋", scores: [0,0,0,0] },
+            { text: "从不，别人对我挺好", emoji: "🌟", scores: [0,0,0,0] }
+        ] }
+    ];
+
+    // 类型常量
+    const TYPE = { CONFLICT:0, NEEDED:1, MIMIC:2, GUILT:3 };
+    const TYPE_NAMES = ["怕冲突型 · 和平卫士", "需要被需要型 · 永动机", "模仿型 · 水色变", "愧疚型 · 内疚诗人"];
+    
+    let userAnswers = new Array(QUESTIONS.length).fill(null);
+    let currentIndex = 0;
+    let testFinished = false;
+
+    const quizPanel = document.getElementById('quizPanel');
+    const resultPanel = document.getElementById('resultPanel');
+    const questionText = document.getElementById('questionText');
+    const optionsList = document.getElementById('optionsList');
+    const stepCounter = document.getElementById('stepCounter');
+    const progressFill = document.getElementById('progressFill');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+
+    function renderCurrent() {
+        if (testFinished) return;
+        const q = QUESTIONS[currentIndex];
+        questionText.innerText = q.text;
+        stepCounter.innerText = `第${currentIndex+1} / ${QUESTIONS.length}题`;
+        progressFill.style.width = `${(currentIndex / QUESTIONS.length) * 100}%`;
+        optionsList.innerHTML = '';
+        q.options.forEach((opt, idx) => {
+            const div = document.createElement('div');
+            div.className = 'option-item';
+            div.innerHTML = `<span class="option-emoji">${opt.emoji}</span><span>${opt.text}</span>`;
+            div.addEventListener('click', () => selectAnswer(idx));
+            optionsList.appendChild(div);
+        });
+    }
+
+    function selectAnswer(optIdx) {
+        if (testFinished) return;
+        userAnswers[currentIndex] = optIdx;
+        if (currentIndex + 1 < QUESTIONS.length) { currentIndex++; renderCurrent(); } 
+        else finishTest();
+    }
+
+    function goPrev() { if (!testFinished && currentIndex > 0) { currentIndex--; renderCurrent(); } }
+    function goNext() {
+        if (testFinished) return;
+        if (userAnswers[currentIndex] === null) { alert("✨ 选一个答案，再继续前行～"); return; }
+        if (currentIndex + 1 < QUESTIONS.length) { currentIndex++; renderCurrent(); } 
+        else finishTest();
+    }
+    prevBtn.addEventListener('click', goPrev);
+    nextBtn.addEventListener('click', goNext);
+
+    // 计算每种类型的平均每项得分（用于公平比较）
+    function computeTypeScores() {
+        let total = [0,0,0,0];
+        let count = [0,0,0,0];
+        for (let i=0; i<QUESTIONS.length; i++) {
+            let opt = QUESTIONS[i].options[userAnswers[i]];
+            for (let t=0; t<4; t++) {
+                total[t] += opt.scores[t];
+                if (opt.scores[t] > 0) count[t]++;
+            }
+        }
+        let avg = [0,0,0,0];
+        for (let t=0; t<4; t++) {
+            avg[t] = count[t] > 0 ? total[t] / count[t] : 0;
+        }
+        return { total, avg, count };
+    }
+
+    // 判定最终类型
+    function getFinalType() {
+        const { avg, total } = computeTypeScores();
+        let maxAvg = Math.max(...avg);
+        // 如果所有平均分都很低（<1.2），则视为非讨好型
+        if (maxAvg < 1.2) return -1;
+        let maxIdx = avg.indexOf(maxAvg);
+        // 如果最高平均分并列，取总分更高的
+        let maxTotal = total[maxIdx];
+        for (let i=0; i<4; i++) {
+            if (i !== maxIdx && Math.abs(avg[i]-maxAvg) < 0.01 && total[i] > maxTotal) {
+                maxIdx = i;
+                maxTotal = total[i];
+            }
+        }
+        return maxIdx;
+    }
+
+    // 根据类型生成专属五维度
+    function getDimensionsByType(typeScores, finalType, isFawning) {
+        const maxPossible = QUESTIONS.length * 4;
+        let [conflict, needed, mimic, guilt] = typeScores;
+        
+        if (!isFawning) {
+            const peaceCalm = 10 - (conflict / maxPossible * 10);
+            const selfNurture = 10 - (needed / maxPossible * 10);
+            const authenticExpress = 10 - (mimic / maxPossible * 10);
+            const lightBurden = 10 - (guilt / maxPossible * 10);
+            const safeRelax = 10 - ((conflict * 0.3 + mimic * 0.7) / maxPossible * 10);
+            return {
+                "🌸 平静应对力": Math.min(10, Math.max(0, peaceCalm)),
+                "🌿 自我滋养力": Math.min(10, Math.max(0, selfNurture)),
+                "🗣️ 真实表达力": Math.min(10, Math.max(0, authenticExpress)),
+                "🍃 轻装上阵力": Math.min(10, Math.max(0, lightBurden)),
+                "🌟 安全松弛感": Math.min(10, Math.max(0, safeRelax))
+            };
+        } else {
+            const fearConflict = conflict / maxPossible * 10;
+            const payOverdraft = needed / maxPossible * 10;
+            const hideSelf = mimic / maxPossible * 10;
+            const guiltLoad = guilt / maxPossible * 10;
+            const hyperVigil = (conflict * 0.3 + mimic * 0.7) / maxPossible * 10;
+            
+            if (finalType === TYPE.CONFLICT) {
+                return {
+                    "⚠️ 冲突恐惧值": Math.min(10, fearConflict),
+                    "🧩 付出透支度": Math.min(10, payOverdraft),
+                    "🎭 真实隐匿值": Math.min(10, hideSelf),
+                    "💔 内疚负荷量": Math.min(10, guiltLoad),
+                    "👀 关系警觉性": Math.min(10, hyperVigil)
+                };
+            } else if (finalType === TYPE.NEEDED) {
+                return {
+                    "🔗 价值绑定度": Math.min(10, fearConflict * 0.6 + needed * 0.4),
+                    "🔥 付出成瘾度": Math.min(10, needed),
+                    "🌪️ 存在焦虑值": Math.min(10, needed * 0.5 + guilt * 0.5),
+                    "🔄 补偿循环度": Math.min(10, needed * 0.3 + guilt * 0.7),
+                    "🚫 拒绝羞耻感": Math.min(10, guilt)
+                };
+            } else if (finalType === TYPE.MIMIC) {
+                return {
+                    "🪞 自我模糊度": Math.min(10, mimic),
+                    "📡 他人导向仪": Math.min(10, mimic * 0.7 + conflict * 0.3),
+                    "🎭 真实压抑值": Math.min(10, mimic),
+                    "🏷️ 归属焦虑值": Math.min(10, conflict * 0.4 + mimic * 0.6),
+                    "🎬 面具厚度": Math.min(10, mimic * 0.8)
+                };
+            } else { // GUILT
+                return {
+                    "⚖️ 道德重负感": Math.min(10, guilt),
+                    "🧬 责任混淆度": Math.min(10, guilt * 0.6 + needed * 0.4),
+                    "💭 自我定罪值": Math.min(10, guilt),
+                    "💸 补偿强迫值": Math.min(10, guilt * 0.7 + needed * 0.3),
+                    "🎣 情感勒索易感": Math.min(10, guilt * 0.5 + conflict * 0.5)
+                };
+            }
+        }
+    }
+
+    // 夸张雷达图
+    function drawRadarChart(dimMap, canvasId) {
+        const canvas = document.getElementById(canvasId);
+        if (!canvas) return;
+        const container = canvas.parentElement;
+        const w = Math.min(container.clientWidth - 32, 400);
+        canvas.width = w; canvas.height = w;
+        const ctx = canvas.getContext('2d');
+        const center = w/2, radius = w * 0.36;
+        const labels = Object.keys(dimMap);
+        const values = Object.values(dimMap);
+        const angleStep = (Math.PI * 2) / labels.length;
+        
+        for (let i=1;i<=5;i++) {
+            let r = radius * i/5;
+            ctx.beginPath();
+            for (let j=0;j<=labels.length;j++) {
+                let angle = j * angleStep - Math.PI/2;
+                let x = center + r * Math.cos(angle), y = center + r * Math.sin(angle);
+                if(j===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+            }
+            ctx.closePath();
+            ctx.strokeStyle = "#C2A8E0";
+            ctx.lineWidth = 1.2;
+            ctx.stroke();
+        }
+        for (let i=0;i<labels.length;i++) {
+            let angle = i * angleStep - Math.PI/2;
+            let x = center + radius * Math.cos(angle), y = center + radius * Math.sin(angle);
+            ctx.beginPath();
+            ctx.moveTo(center,center);
+            ctx.lineTo(x,y);
+            ctx.strokeStyle = "#B595D4";
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+            ctx.fillStyle = "#6E4F9E";
+            ctx.font = "bold 12px 'Noto Sans SC'";
+            let tx = center + (radius + 18) * Math.cos(angle);
+            let ty = center + (radius + 12) * Math.sin(angle);
+            ctx.fillText(labels[i], tx-12, ty-5);
+        }
+        ctx.beginPath();
+        for (let i=0;i<labels.length;i++) {
+            let val = Math.min(10, Math.max(0, values[i]));
+            let r = radius * val/10;
+            let angle = i * angleStep - Math.PI/2;
+            let x = center + r * Math.cos(angle), y = center + r * Math.sin(angle);
+            if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+        }
+        ctx.closePath();
+        const gradient = ctx.createLinearGradient(center - radius/2, center - radius/2, center + radius/2, center + radius/2);
+        gradient.addColorStop(0, "#D9A7F0AA");
+        gradient.addColorStop(1, "#B07BDFCC");
+        ctx.fillStyle = gradient;
+        ctx.fill();
+        ctx.strokeStyle = "#A16FD0";
+        ctx.lineWidth = 3;
+        ctx.stroke();
+        for (let i=0;i<labels.length;i++) {
+            let val = Math.min(10, Math.max(0, values[i]));
+            let r = radius * val/10;
+            let angle = i * angleStep - Math.PI/2;
+            let x = center + r * Math.cos(angle), y = center + r * Math.sin(angle);
+            ctx.beginPath();
+            ctx.arc(x, y, 6, 0, 2*Math.PI);
+            ctx.fillStyle = "#FFFFFF";
+            ctx.shadowBlur = 6;
+            ctx.shadowColor = "#B28BDF";
+            ctx.fill();
+            ctx.beginPath();
+            ctx.arc(x, y, 3, 0, 2*Math.PI);
+            ctx.fillStyle = "#A96ED0";
+            ctx.fill();
+            ctx.shadowBlur = 0;
+        }
+        ctx.beginPath();
+        ctx.arc(center, center, 8, 0, 2*Math.PI);
+        ctx.fillStyle = "#F1E5FF";
+        ctx.shadowBlur = 10;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+    }
+
+    // ======================= 深度内容库（完整版） =======================
+    const nonFawningContent = {
+        family: `你的成长环境或许让你学会了独立与自我负责。你可能经历过“需要自己拿主意”的时刻，或者你的感受和需求被家庭允许表达，没有被过度压制。这为你建立健康的心理边界打下了基础。当然，也可能你曾经历过想要讨好却被拒绝的情形，反而让你走上了“不讨好”的路——这同样是一种自我保护。无论哪种，你都形成了一种珍贵的能力：不轻易为别人的情绪买单。`,
+        analysis: `测试结果显示，你并不具备典型的讨好型人格模式。你能够维护自己的需求，不轻易因为别人的期待而改变自己。这并不意味着你冷漠或自私，而是你拥有清晰的自我边界。心理学认为，健康的独立性来自于“自我分化”的能力——能够在亲密关系中保持自我感，同时也不排斥与他人联结。你在这方面做得很好。\n\n不过也需留意：过度的“不讨好”有时可能隐藏着对依赖的恐惧，或者对脆弱的回避。荣格曾说：“我们拒绝的东西，往往以另一种方式控制我们。”偶尔妥协、适度柔软，并不等于失去自我。重要的是保持觉察：你的每一次拒绝，是出于自由选择，还是出于防御？整体而言，你拥有让讨好者们羡慕的定力。`,
+        suggestions: [
+            "🌿 保持觉察：偶尔可以问问自己：“我这次拒绝，是因为真的不想做，还是因为害怕被控制？”",
+            "🍃 尝试接纳：在安全的关系里，允许自己偶尔“麻烦”别人，体验被照顾的感受。",
+            "🌸 温柔表达：在坚持立场的同时，可以加上一句“我理解你的想法，但我有不同意见”，既坚定又有温度。",
+            "💟 分享你的方法：如果你身边有讨好倾向的朋友，可以温和地分享你建立边界的经验。",
+            "🧩 避免过度防御：有时主动提供帮助并不会伤害你的独立性，反而能加深关系。"
+        ],
+        quotes: [
+            "你的边界清晰，但不妨碍你温柔。",
+            "不为别人的情绪负责，是一种成熟的自爱。",
+            "真正的独立，是不怕依赖，也不怕拒绝。",
+            "你不需要讨好任何人，因为你本来就足够好。",
+            "保持自我的同时，也要给柔软留一点空间。"
+        ]
+    };
+
+    const deepContent = {
+        [TYPE.CONFLICT]: {
+            family: `你很可能成长于一个充满争吵或「高压安静」的家庭。小时候，你只有表现得乖巧、不惹事、不顶嘴，才能避免父母的怒火或者换来一丝安宁。你学会了用“顺从”作为保护色，用“消失”来换取安全。这种环境下，情绪的不确定性变成了一种威胁，而你唯一能控制的，就是消灭自己所有的棱角。那些本该自然表达的意见、喜好和委屈，都被你咽回了肚子里。你告诉自己：「只要我足够乖，就不会有人离开我。」`,
+            analysis: `你极度恐惧关系中的裂痕，哪怕只是一次小小的反对，你的内心都会上演一场灾难片。这不是软弱，而是一种深刻的创伤记忆——你的神经系统把“冲突”等同于“失去联结”。荣格曾说：“我们无法改变任何事物，除非我们先接受它。”你不需要突然变得强势，而是可以从最微小的边界开始练习。比如点外卖时说“不要香菜”，或者对朋友说“今天我想吃川菜”。每一次微小的自我表达，都是在告诉你内心那个受惊的小孩：看，风暴并没有来。\n\n卡尔·罗杰斯说过：“成为自己是一个持续不断的选择过程。”你已经在无意识中选择了讨好太久，现在可以试着选择一点点真实。你不必为所有人的情绪负责，也不必用牺牲换取和平。真正的平静，来自于你敢于在平静中说出：“我不太同意”。`,
+            suggestions: [
+                "🌱 练习「低风险拒绝」：每天找一件极小的事（比如不帮同事拿快递），温和地说“今天不太方便”。完成后观察对方反应和自己身体的放松程度。",
+                "🌿 使用缓冲句式：当不合理请求来临时，先回答“我需要考虑一下”——哪怕最终还是会答应，这10秒钟也给了你一部主动权。",
+                "🌸 建立「情绪责任边界」：每当你想为别人的坏心情负责时，在心里说一句：“这是他的情绪，不是我的错。”",
+                "💟 每日肯定句：“我的需求和他人的需求同等重要。”",
+                "🧩 行为实验：主动在一次会议中提出一个温和的不同意见（比如“我有一点不同的看法……”），记录下结果——大概率没什么可怕。"
+            ],
+            quotes: [
+                "和平不是靠一个人无尽的妥协换来的。",
+                "你不必扑灭所有火焰，有些火会自己熄灭。",
+                "真正的安全感，来自于敢于让别人失望。",
+                "你的沉默曾经是你的铠甲，但现在你可以试着卸下它。",
+                "每一次不敢说出口的“不”，都在默默消耗你的生命力。"
+            ]
+        },
+        [TYPE.NEEDED]: {
+            family: `你可能从小就被灌输“付出才会被爱”的信念。也许父母对你的关注总是有条件的：你考了高分才被表扬，你帮忙做家务才被夸奖，你照顾弟妹才被看见。久而久之，你学会了一个危险的公式：我的价值 = 我能为别人做什么。你把自己活成了一个“工具”，只有被使用时才感到踏实。这种模式让你极度害怕“无用”，因为那意味着被遗忘、被抛弃。阿德勒曾说：“过度关心他人，往往是逃避自我成长的借口。”你一直在照顾全世界，却忘了自己也值得被照顾。`,
+            analysis: `你就像一只永不熄火的蜡烛，燃烧自己照亮别人，却从不敢问自己累不累。你的内在逻辑是：“如果我停止了付出，关系就会崩塌。”然而，真正健康的关系是不需要单方面透支来维持的。你需要重新学习“接受”的能力——接受别人的照顾，接受别人的感谢而不加倍偿还，接受“什么都不做也能被爱”。卡尔·罗杰斯说过：“爱是深深的理解和接纳。”你需要把这份理解和接纳首先留给自己。试着每天做一件纯然为自己高兴的事，不需要有任何产出，不需要对任何人有用。你会发现，当你不那么“有用”的时候，世界并不会抛弃你。`,
+            suggestions: [
+                "🌻 设立「无产出时间」：每天留出20分钟，只做让自己放松但不讨好任何人的事（听歌、发呆、散步）。",
+                "🍃 练习「接受模式」：当别人感谢你时，只回答“不客气”或“很乐意”，不要再追加任何付出。",
+                "⭐ 主动求助：每周至少向一位朋友提出一个小请求（比如“能帮我取个快递吗”），体验被照顾的感觉。",
+                "💖 能量记账本：记录每天“为别人做的事”和“为自己做的事”，比例要逐渐接近1:1。",
+                "🕯️ 学会放空：每周半天“离线时间”，手机关静音，不回应任何人的需求，只为自己存在。"
+            ],
+            quotes: [
+                "你首先是你自己的，然后才是别人的。",
+                "不需要通过付出来证明你值得被爱。",
+                "你的存在，已然是礼物。",
+                "真正的爱，从来不需要你燃烧殆尽。",
+                "当你开始照顾自己，世界并不会坍塌。"
+            ]
+        },
+        [TYPE.MIMIC]: {
+            family: `你很可能成长于一个“你需要成为别人”的环境中。父母可能总是拿你与“别人家的孩子”比较，或者对你的真实喜好嗤之以鼻。你发现，只有表现出符合他人期待的樣子，才能得到夸奖或者避免批评。于是你学会了一项高超的技能：快速扫描周围人的情绪和喜好，然后像水一样变成任何容器的形状。你像一个没有中心颜色的变色龙，融入环境是你唯一的安全感。这种模式让你非常累，因为你需要时刻扮演，不敢露出“不一样”的尾巴。温尼科特说：“真正的自我来自于敢于成为自己的勇气。”而你，一直在压抑这个勇气。`,
+            analysis: `你的真实自我被层层包裹，连你自己都可能忘记自己喜欢什么、讨厌什么。你习惯性先观察别人，再决定自己该说什么、该是什么表情。这种强大的共情能力本是天赋，但你把它用在了自我湮灭上。心理学家沙法丽·萨巴瑞说：“你不可能从别人的眼睛里找到自己。”你不需要变成所有人都喜欢的版本，因为那根本不存在。试着在一些无关紧要的小事上先于别人表达自己的偏好，比如“我想吃火锅”而不是“都行”。真实的你或许不那么完美，但一定比任何模仿都可爱。`,
+            suggestions: [
+                "🎨 自我信号练习：每天穿一件能代表自己心情的衣服（哪怕是别人觉得奇怪的颜色），并观察自己的感受。",
+                "🗣️ 抢先表达：在聚餐或讨论时，先说“我想……”，不要等别人开口。",
+                "📝 写“我真实地觉得”日记：每天写下三件自己真实的想法或感受，不评判。",
+                "📴 数字排毒：屏蔽三个让你感到焦虑、总想模仿的社交媒体账号，持续一周。",
+                "💬 温和对抗：当有人强迫你接受他的观点时，试着说“我理解你，但我有不同的看法”。"
+            ],
+            quotes: [
+                "面具很美，但脸更珍贵。",
+                "真实的不完美，好过完美的模仿。",
+                "你不需要变成所有人都喜欢的样子。",
+                "当你停止讨好所有人，你才开始真正属于自己。",
+                "做自己，是这世上最勇敢的事。"
+            ]
+        },
+        [TYPE.GUILT]: {
+            family: `你的内心住着一个永不退休的法官，总觉得自己“欠别人的”。这种模式往往源于童年时期反复的情感勒索——“我为你付出了这么多，你怎么能……”或者“如果你不听话，我就不爱你了”。你被迫背负了不属于你的责任，变成了一个习惯性偿还者。你可能在很小的时候就学会了：只要我足够愧疚、足够补偿，就能换回别人的笑脸。这种模式让你活得很累，因为你把别人的情绪完全扛在了自己肩上。卡伦·霍妮说过：“愧疚感有时是虚假的责任，而非真实的错误。”你需要区分什么是你的责任，什么不是。`,
+            analysis: `你每次拒绝别人后都会陷入漫长的内耗，反复想“我是不是太自私了”。你害怕让别人失望，哪怕那个要求根本不合理。你甚至感觉自己欠全世界一个“更好”。这种过度愧疚会让你不断消耗自己，最终变得麻木或爆发。其实，健康的愧疚感是用来修正真实的错误，而不是用来为别人的情绪买单。卡尔·罗杰斯说：“成为自己就是不再背负不属于自己的重担。”你可以开始练习在拒绝后立刻对自己说三遍：“我的拒绝是合理的，我不欠任何人。”把愧疚感还给它真正的主人——别人的期待，从来不是你的债务。`,
+            suggestions: [
+                "🍃 拒绝后急救包：每次拒绝别人后，立刻在脑海里或纸上默念三遍：“我的拒绝是合理的，我不欠任何人补偿。”",
+                "📓 责任分析日记：记录让你感到愧疚的事件，写下“实际属于我的责任比例”（比如20%），然后客观对比。",
+                "🌟 纯粹自我奖励：每天做一件“不会让任何人受益”却让自己开心的事，并且不许内疚。",
+                "🕊️ 镜子肯定：早晚对着镜子说：“我本来就值得被爱，不需要用内疚来交换。”",
+                "🧘 身体锚定：当愧疚感涌上来时，把手放在胸口，深呼吸，告诉自己：“这是儿时的模式，不是现在的真实。”"
+            ],
+            quotes: [
+                "你不需要为照顾自己而道歉。",
+                "内疚是善良的副作用，但不要过量。",
+                "拒绝不是伤害，而是边界。",
+                "你不是救世主，不需要拯救每一个人的情绪。",
+                "真正的善良，是有边界的温柔。"
+            ]
+        }
+    };
+
+    function finishTest() {
+        for (let i=0;i<QUESTIONS.length;i++) if(userAnswers[i]===null) { currentIndex=i; renderCurrent(); alert("🌱 还有几题，我们一起完成吧"); return; }
+        testFinished = true;
+        
+        const { total: typeScores } = computeTypeScores();
+        const finalType = getFinalType();
+        const isFawning = (finalType !== -1);
+        
+        let mainType = "";
+        let content = null;
+        let finalTypeIdx = finalType;
+        
+        if (!isFawning) {
+            mainType = "自在真我 · 非讨好型人格";
+            content = nonFawningContent;
+        } else {
+            mainType = TYPE_NAMES[finalType];
+            content = deepContent[finalType];
+        }
+        
+        const dims = getDimensionsByType(typeScores, finalTypeIdx, isFawning);
+        
+        const radarHtml = `<div class="radar-card"><strong>🧩 你的内在风景（五维度）</strong><div style="margin-top:12px;"><canvas id="radarChartCanvas" width="400" height="400"></canvas></div><div style="font-size:12px; color:#9C86B5;">分数越高代表该特质越明显</div></div>`;
+        const suggestionsHtml = `<div class="suggestion-list">${content.suggestions.map(s => `<div class="suggestion-item">${s}</div>`).join('')}</div>`;
+        const quotesHtml = content.quotes.map(q => `<div class="quote-text">“${q}”</div>`).join('');
+        const subText = isFawning ? "✨ 你的讨好剧本 · 内在真实 ✨" : "✨ 你不必讨好 · 自在如风 ✨";
+        
+        resultPanel.innerHTML = `
+            <div class="result-title">${mainType}</div>
+            <div class="result-sub">${subText}</div>
+            ${radarHtml}
+            <div class="psycho-block"><strong>🌱 原生家庭与童年印记</strong><br><br>${content.family}</div>
+            <div class="psycho-block"><strong>📖 深度心理剖析</strong><br><br>${content.analysis}</div>
+            <div class="psycho-block"><strong>💝 温柔可行的建议</strong>${suggestionsHtml}</div>
+            <div class="psycho-block"><strong>💌 共鸣时刻</strong>${quotesHtml}</div>
+            <div id="qrcodeContainer" style="display:flex; justify-content:center; margin: 12px 0;"></div>
+            <div style="font-size:12px; text-align:center; color:#B591D9; margin-top:8px;">🌸 扫码测试 · 看见更真实的自己</div>
+            <button class="btn-save-img" id="saveAsImageBtn">📸 保存报告长图 · 分享好友</button>
+            <button class="btn-restart" id="restartTestBtn">🔄 重新探索</button>
+        `;
+        quizPanel.style.display = 'none';
+        resultPanel.style.display = 'block';
+        drawRadarChart(dims, 'radarChartCanvas');
+        
+        // 二维码（请替换为你自己的小红书笔记链接）
+        const targetLink = "https://www.xiaohongshu.com/explore?note_id=xxxxxxxx";
+        const qrDiv = document.getElementById('qrcodeContainer');
+        new QRCode(qrDiv, { text: targetLink, width: 110, height: 110, colorDark: "#7F5EB5", colorLight: "#FFFCF5", correctLevel: QRCode.CorrectLevel.M });
+        const payHint = document.createElement('div');
+        payHint.style.fontSize = "12px"; payHint.style.marginTop = "8px"; payHint.style.color = "#B28BDF";
+        payHint.innerText = "🎁 仅需2.9元解锁你的专属报告";
+        qrDiv.parentElement.appendChild(payHint);
+
+        // 长图保存
+        document.getElementById('saveAsImageBtn').addEventListener('click', async () => {
+            const originalOverflow = resultPanel.style.overflowY;
+            const originalMaxHeight = resultPanel.style.maxHeight;
+            resultPanel.style.overflowY = 'visible';
+            resultPanel.style.maxHeight = 'none';
+            try {
+                const canvasImg = await html2canvas(resultPanel, { scale: 2, backgroundColor: "#FFFEFA", logging: false });
+                const link = document.createElement('a');
+                link.download = '讨好型人格报告.png';
+                link.href = canvasImg.toDataURL();
+                link.click();
+            } catch(e) { alert("生成图片失败，可尝试截图保存～"); }
+            finally {
+                resultPanel.style.overflowY = originalOverflow;
+                resultPanel.style.maxHeight = originalMaxHeight;
+            }
+        });
+
+        document.getElementById('restartTestBtn').addEventListener('click', () => {
+            userAnswers.fill(null); currentIndex = 0; testFinished = false;
+            quizPanel.style.display = 'block'; resultPanel.style.display = 'none';
+            renderCurrent();
+        });
+    }
+    renderCurrent();
+</script>
+</body>
+</html>
